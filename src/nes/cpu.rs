@@ -371,6 +371,19 @@ impl Cpu {
         self.pc = self.bus.read_u16(0xFFFC) // point to the games reset vector
     }
 
+    pub fn clock(&mut self) {
+        let before = self.cycles;
+        if self.bus.ppu.nmi == true {
+            self.bus.ppu.nmi = false;
+            self.nmi();
+        }
+        self.step();
+        let tickpputhismanytimes = (self.cycles - before) * 3;
+        for _ in 0..tickpputhismanytimes {
+            self.bus.ppu.tick();
+        }
+    }
+
     pub fn step(&mut self) {
         // fetch instruction
         let opcode = self.bus.read(self.pc);
@@ -918,7 +931,7 @@ impl Cpu {
             _ => {
                 rfd::MessageDialog::new()
                 .set_level(rfd::MessageLevel::Error)
-                .set_title("erimulator")
+                .set_title("lilith")
                 .set_description(&format!("Unknown opcode: {:02X}", opcode))
                 .show();
                 panic!("!!! Unknown opcode: {:02X} at {:04X} (dec: {})", opcode, self.pc.wrapping_sub(1), self.pc.wrapping_sub(1)); // real nes hardware wraps around on overflow, so we wanna use wrapping_sub here and everywhere to emulate that behavior. if we used -, rust would panic (well, everywhere except the cycle counter as i dont think that really matters)

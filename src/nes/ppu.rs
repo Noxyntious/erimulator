@@ -175,6 +175,19 @@ impl Ppu {
             self.scanline += 1;
         }
 
+        if self.scanline == 241 && self.dot == 1 {
+            self.status |= 0x80;
+            if (self.ctrl & 0x80) != 0 {
+                self.nmi = true;
+            }
+        }
+
+        if self.scanline == 261 && self.dot == 1 {
+            self.status &= !0x80;
+            self.status &= !0x40;
+            self.status &= !0x20;
+        }
+
         if self.scanline > 261 {
             self.scanline = 0;
             self.frame_complete = true;

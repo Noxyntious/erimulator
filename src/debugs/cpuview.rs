@@ -11,10 +11,13 @@ pub fn show_cpu(ctx: &egui::Context, open: &mut bool, mut cpu: Option<&mut Cpu>)
         |ui, _class| {
             if let Some(cpu) = cpu.as_deref_mut() {
                 if ui.button("Step").clicked() {
-                    cpu.step();
+                    cpu.clock();
                 }
                 if ui.button("Step frame").clicked() {
-                    cpu.step();
+                    while cpu.bus.ppu.frame_complete == false {
+                        cpu.clock();
+                    }
+                    cpu.bus.ppu.frame_complete = false;
                 }
                 ui.label(format!("PC: {:04X}", cpu.pc));
                 ui.label(format!("A: {:02X}", cpu.a));

@@ -17,7 +17,7 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        "erimulator v0.01",
+        "lilith v0.01",
         options,
         Box::new(|_cc| Ok(Box::<Erimulator>::default())),
     )
